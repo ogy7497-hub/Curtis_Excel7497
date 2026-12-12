@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Curtis Excel</title>
+
+  <link rel="stylesheet" href="./luckysheet/plugins/css/pluginsCss.css" />
+  <link rel="stylesheet" href="./luckysheet/plugins/plugins.css" />
+  <link rel="stylesheet" href="./luckysheet/css/luckysheet.css" />
+  <link rel="stylesheet" href="./luckysheet/assets/iconfont/iconfont.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- 1. MS Excel Title Bar (Curtis Excel) -->
+    <header id="excel-titlebar">
+      <div class="title-left">
+        <div class="excel-logo">X</div>
+        <span class="brand-name">Curtis Excel</span>
+        <span class="divider">|</span>
+        <span id="current-filename" class="filename-badge" onclick="CurtisActions.renameWorkbook()">통합 문서1.xlsx</span>
+        <span id="autosave-status" class="autosave-pill">자동 저장 준비됨</span>
+      </div>
+      <div class="title-actions">
+        <button class="top-btn" onclick="CurtisActions.undo()" title="실행 취소">↶ 취소</button>
+        <button class="top-btn" onclick="CurtisActions.redo()" title="다시 실행">↷ 복구</button>
+        <button class="top-btn" onclick="CurtisActions.openFile()">📂 열기</button>
+        <button class="top-btn primary" onclick="CurtisActions.exportXlsx()">💾 저장(.xlsx)</button>
+        <button class="top-btn" onclick="CurtisActions.printOrPdf()">🖨️ 인쇄/PDF</button>
+      </div>
+    </header>
+
+    <!-- 2. 100% MS Excel Ribbon Tabs (파일, 홈, 삽입, 페이지 레이아웃, 수식, 데이터, 검토, 보기) -->
+    <nav id="excel-ribbon-tabs">
+      <div class="tabs-list">
+        <button class="ribbon-tab file-tab" data-tab="file" onclick="CurtisUI.switchRibbonTab('file')">파일</button>
+        <button class="ribbon-tab active" data-tab="home" onclick="CurtisUI.switchRibbonTab('home')">홈</button>
+        <button class="ribbon-tab" data-tab="insert" onclick="CurtisUI.switchRibbonTab('insert')">삽입</button>
+        <button class="ribbon-tab" data-tab="pagelayout" onclick="CurtisUI.switchRibbonTab('pagelayout')">페이지 레이아웃</button>
+        <button class="ribbon-tab" data-tab="formulas" onclick="CurtisUI.switchRibbonTab('formulas')">수식</button>
+        <button class="ribbon-tab" data-tab="data" onclick="CurtisUI.switchRibbonTab('data')">데이터</button>
+        <button class="ribbon-tab" data-tab="review" onclick="CurtisUI.switchRibbonTab('review')">검토</button>
+        <button class="ribbon-tab" data-tab="view" onclick="CurtisUI.switchRibbonTab('view')">보기</button>
+      </div>
+      <div class="view-quick-pills">
+        <button id="pill-normal" class="view-pill active" onclick="CurtisUI.setViewMode('normal')">기본 보기</button>
+        <button id="pill-pagebreak" class="view-pill" onclick="CurtisUI.setViewMode('pagebreak')">페이지 나누기 미리보기</button>
+        <button class="ribbon-collapse-btn" onclick="CurtisUI.toggleRibbonCollapse()" title="리본 메뉴 접기/펼치기">▲</button>
+      </div>
+    </nav>
+
+    <!-- 3. MS Excel Ribbon Content Panes -->
+    <section id="excel-ribbon-body">
+      <!-- 파일 -->
+      <div class="ribbon-pane" id="pane-file">
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.newBlankWorkbook()">📄 새 통합 문서</button>
+          <button class="r-btn" onclick="CurtisActions.openFile()">📂 열기(.xlsx / .csv)</button>
+          <button class="r-btn accent" onclick="CurtisActions.exportXlsx()">💾 다른 이름으로 저장(.xlsx)</button>
+          <button class="r-btn" onclick="CurtisActions.exportCsv()">📑 CSV로 저장(.csv)</button>
+          <button class="r-btn" onclick="CurtisActions.printOrPdf()">🖨️ 인쇄 / PDF 내보내기</button>
+        </div>
+      </div>
+
+      <!-- 홈 -->
+      <div class="ribbon-pane active" id="pane-home">
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.cutRange()">✂️ 잘라내기</button>
+          <button class="r-btn" onclick="CurtisActions.copyRange()">📋 복사</button>
+          <button class="r-btn" onclick="CurtisActions.pasteRange()">📌 붙여넣기</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <button class="r-btn bold" onclick="CurtisActions.toggleBold()">가 굵게</button>
+          <button class="r-btn italic" onclick="CurtisActions.toggleItalic()">가 기울임꼴</button>
+          <button class="r-btn underline" onclick="CurtisActions.toggleUnderline()">가 밑줄</button>
+          <button class="r-btn" onclick="CurtisActions.mergeSelected()">⊞ 병합하고 가운데 맞춤</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.applyBorder('border-all')">田 모든 테두리</button>
+          <button class="r-btn" onclick="CurtisActions.applyBorder('border-outside')">□ 굵은 바깥쪽 테두리</button>
+          <button class="r-btn" onclick="CurtisActions.applyBorder('border-none')">✕ 테두리 없음</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.applyNumberFormat('#,##0')">1,000 쉼표 스타일</button>
+          <button class="r-btn" onclick="CurtisActions.applyNumberFormat('₩#,##0')">₩ 회계 표시 형식</button>
+          <button class="r-btn" onclick="CurtisActions.applyNumberFormat('0.0%')">% 백분율 스타일</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.insertRow()">+ 행 삽입</button>
+          <button class="r-btn" onclick="CurtisActions.deleteRow()">- 행 삭제</button>
+          <button class="r-btn" onclick="CurtisActions.insertCol()">+ 열 삽입</button>
+          <button class="r-btn" onclick="CurtisActions.deleteCol()">- 열 삭제</button>
+        </div>
+      </div>
+
+      <!-- 삽입 -->
+      <div class="ribbon-pane" id="pane-insert">
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.addNewSheet()">➕ 새 워크시트 삽입</button>
+          <button class="r-btn" onclick="CurtisActions.applyTableStyle()">🎨 표 서식 적용</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('SUM')">Σ 자동 합계</button>
+          <button class="r-btn" onclick="CurtisActions.insertTodayDate()">📅 오늘 날짜</button>
+          <button class="r-btn" onclick="CurtisActions.insertNowTime()">🕒 현재 날짜/시간</button>
+        </div>
+      </div>
+
+      <!-- 페이지 레이아웃 -->
+      <div class="ribbon-pane" id="pane-pagelayout">
+        <div class="r-group">
+          <span class="r-label">방향:</span>
+          <button id="btn-orient-portrait" class="r-btn active-toggle" onclick="CurtisActions.setOrientation('portrait')">📄 세로(A4)</button>
+          <button id="btn-orient-landscape" class="r-btn" onclick="CurtisActions.setOrientation('landscape')">🖼️ 가로(A4)</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <span class="r-label">자동 나누기 축척:</span>
+          <button id="btn-scale-normal" class="r-btn active-toggle" onclick="CurtisActions.setFitOnePageWide(false)">자동</button>
+          <button id="btn-scale-fitwidth" class="r-btn" onclick="CurtisActions.setFitOnePageWide(true)">1페이지 너비에 맞춤</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.toggleManualRowBreak()">✂️ 페이지 나누기 삽입/제거</button>
+          <button class="r-btn" onclick="CurtisActions.clearManualBreaks()">↺ 모든 페이지 나누기 원래대로</button>
+          <button class="r-btn accent" onclick="CurtisUI.setViewMode('pagebreak')">페이지 나누기 미리 보기</button>
+        </div>
+      </div>
+
+      <!-- 수식 (사무·영업 필수 함수 모음 + 함수 마법사) -->
+      <div class="ribbon-pane" id="pane-formulas">
+        <div class="r-group">
+          <button class="r-btn accent" onclick="CurtisUI.openFunctionWizard()">ƒx 함수 마법사</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('SUM')">SUM</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('SUMIFS')">SUMIFS</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('COUNTIFS')">COUNTIFS</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('AVERAGEIFS')">AVERAGEIFS</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('IF')">IF</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('IFS')">IFS</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('VLOOKUP')">VLOOKUP</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('XLOOKUP')">XLOOKUP</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('INDEX_MATCH')">INDEX/MATCH</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('ROUND')">ROUND</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('EOMONTH')">EOMONTH</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('WORKDAY')">WORKDAY</button>
+          <button class="r-btn" onclick="CurtisActions.insertQuickFormula('PMT')">PMT</button>
+        </div>
+      </div>
+
+      <!-- 데이터 -->
+      <div class="ribbon-pane" id="pane-data">
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.sortAsc()"> AZ 오름차순 정렬</button>
+          <button class="r-btn" onclick="CurtisActions.sortDesc()">ZA 내림차순 정렬</button>
+          <button class="r-btn" onclick="CurtisActions.toggleFilter()">🔽 필터</button>
+          <button class="r-btn" onclick="CurtisActions.recalculateAll()">🔄 모두 다시 계산</button>
+        </div>
+      </div>
+
+      <!-- 검토 -->
+      <div class="ribbon-pane" id="pane-review">
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.addOrEditComment()">💬 새 메모</button>
+          <button class="r-btn" onclick="CurtisActions.openFindReplace()">🔍 찾기 및 선택</button>
+        </div>
+      </div>
+
+      <!-- 보기 -->
+      <div class="ribbon-pane" id="pane-view">
+        <div class="r-group">
+          <button id="btn-view-normal" class="r-btn active-toggle" onclick="CurtisUI.setViewMode('normal')">기본</button>
+          <button id="btn-view-pagebreak" class="r-btn" onclick="CurtisUI.setViewMode('pagebreak')">페이지 나누기 미리 보기</button>
+          <button id="btn-view-printlayout" class="r-btn" onclick="CurtisUI.setViewMode('printlayout')">페이지 레이아웃</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <button class="r-btn" onclick="CurtisActions.freezeFirstRow()">❄️ 첫 행 틀 고정</button>
+          <button class="r-btn" onclick="CurtisActions.freezeAtSelection()">❄️ 틀 고정</button>
+          <button class="r-btn" onclick="CurtisActions.unfreeze()">틀 고정 취소</button>
+        </div>
+        <span class="r-sep"></span>
+        <div class="r-group">
+          <span class="r-label">확대/축소:</span>
+          <button class="r-btn" onclick="CurtisActions.setZoom(0.75)">75%</button>
+          <button class="r-btn" onclick="CurtisActions.setZoom(1.0)">100%</button>
+          <button class="r-btn" onclick="CurtisActions.setZoom(1.25)">125%</button>
+          <button class="r-btn" onclick="CurtisActions.setZoom(1.5)">150%</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Main Spreadsheet Workspace -->
+    <main id="workspace-area">
+      <div id="luckysheet"></div>
+
+      <!-- 페이지 나누기 미리 보기 & 페이지 레이아웃 -->
+      <div id="page-break-overlay" class="hidden">
+        <div class="pb-toolbar">
+          <div class="pb-info">
+            <strong id="pb-mode-title">페이지 나누기 미리 보기</strong>
+            <span id="pb-summary-badge" class="pb-badge">총 1페이지 (A4 세로)</span>
+          </div>
+          <div class="pb-controls">
+            <button class="r-btn" onclick="CurtisActions.setOrientation('portrait')">A4 세로</button>
+            <button class="r-btn" onclick="CurtisActions.setOrientation('landscape')">A4 가로</button>
+            <button class="r-btn" onclick="CurtisActions.toggleFitWidthInPreview()">1페이지 너비 맞춤</button>
+            <button class="r-btn accent" onclick="CurtisActions.printOrPdf()">🖨️ 인쇄 / PDF</button>
+            <button class="r-btn close-btn" onclick="CurtisUI.setViewMode('normal')">✕ 기본 보기로 복귀</button>
+          </div>
+        </div>
+        <div class="pb-hint-bar">
+          파란색 점선은 자동 페이지 구분선입니다. 행 번호를 터치하면 해당 행 아래에 <strong>수동 페이지 나누기(파란 실선)</strong>를 추가하거나 제거할 수 있습니다.
+        </div>
+        <div id="pb-canvas-scroll">
+          <div id="pb-pages-container"></div>
+        </div>
+      </div>
+
+      <!-- 사무·영업 필수 함수 마법사 모달 -->
+      <div id="fx-wizard-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <strong>ƒx 사무·영업 필수 함수 삽입</strong>
+            <button class="modal-close" onclick="CurtisUI.closeFunctionWizard()">✕</button>
+          </div>
+          <div class="modal-body">
+            <label class="fx-label">함수 선택 (사무·영업 핵심 함수):</label>
+            <select id="fx-select" class="fx-select" onchange="CurtisUI.onFunctionSelectChange()"></select>
+            <div id="fx-desc-box" class="fx-desc-box"></div>
+            <label class="fx-label">수식 입력 (선택 셀에 적용):</label>
+            <input type="text" id="fx-formula-input" class="fx-input" />
+          </div>
+          <div class="modal-footer">
+            <button class="r-btn" onclick="CurtisUI.closeFunctionWizard()">취소</button>
+            <button class="r-btn accent" onclick="CurtisUI.applyFunctionWizard()">확인(셀에 적용)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <input type="file" id="fallback-file-input" accept=".xlsx,.xls,.csv" style="display:none" />
+  </div>
+
+  <div id="print-render-container"></div>
+
+  <script src="./luckysheet/plugins/js/plugin.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/plugins/js/plugin.js'"></script>
+  <script src="./luckysheet/luckysheet.umd.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/luckysheet@2.1.13/dist/luckysheet.umd.js'"></script>
+  <script src="./lib/hyperformula.full.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/hyperformula@2.7.0/dist/hyperformula.full.min.js'"></script>
+  <script src="./lib/luckyexcel.umd.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/luckyexcel@1.0.1/dist/luckyexcel.umd.js'"></script>
+  <script src="./lib/exceljs.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'"></script>
+  <script src="./lib/xlsx.full.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
